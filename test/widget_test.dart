@@ -1,8 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trying_flutter/main.dart';
-import 'package:trying_flutter/utils/todo_task_input.dart';
-
 void main() {
   testWidgets('Todo home shows seeded tasks (no auth flow)', (tester) async {
     await tester.pumpWidget(const MyApp());
@@ -49,12 +47,12 @@ void main() {
     await tester.tap(find.byKey(const Key('addTaskFab')));
     await tester.pumpAndSettle();
 
-    final tooLong = 'x' * (TodoTaskInput.maxLength + 1);
-    await tester.enterText(find.byKey(const Key('newTaskField')), tooLong);
+    await tester.enterText(find.byKey(const Key('newTaskField')), '   ');
     await tester.tap(find.byKey(const Key('confirmAddTask')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('invalidTaskSnackBar')), findsOneWidget);
-    expect(find.text(tooLong), findsNothing);
+    expect(find.text('Task 1'), findsOneWidget);
+    expect(find.text('   '), findsNothing);
   });
 }

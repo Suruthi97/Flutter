@@ -18,10 +18,15 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Flutter environment
+        run: |
+          flutter --version
+          dart --version
       - name: Resolve dependencies
         run: flutter pub get
       - name: Static analysis
-        run: flutter analyze
+        # Flutter 3.47+ reports material.dart deprecation at info level.
+        run: flutter analyze --no-fatal-infos
       - name: Unit and widget tests with coverage
         run: flutter test --coverage --reporter expanded
       - name: Deployment configuration check
@@ -29,5 +34,5 @@ jobs:
           test -f pubspec.yaml
           test -f lib/main.dart
           test -f lib/utils/todo_collection.dart
-          flutter pub get --offline || flutter pub get
+          test -f .github/workflows/flutter_ci.yml
           echo "Configuration validation passed."

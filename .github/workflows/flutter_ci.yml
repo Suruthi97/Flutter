@@ -2,11 +2,15 @@ name: Flutter CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'SR/**']
   pull_request:
 
+concurrency:
+  group: flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  analyze-and-test:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,7 +18,16 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test --coverage
-      - run: flutter test --reporter expanded
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Static analysis
+        run: flutter analyze
+      - name: Unit and widget tests with coverage
+        run: flutter test --coverage --reporter expanded
+      - name: Deployment configuration check
+        run: |
+          test -f pubspec.yaml
+          test -f lib/main.dart
+          test -f lib/utils/todo_collection.dart
+          flutter pub get --offline || flutter pub get
+          echo "Configuration validation passed."

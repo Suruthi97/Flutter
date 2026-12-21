@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:trying_flutter/utils/todo_collection.dart';
 import 'package:trying_flutter/utils/todo_list.dart';
+import 'package:trying_flutter/utils/todo_task_input.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -12,8 +13,8 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final TodoCollection _todos = TodoCollection();
 
-  void _toggleTask(int index) {
-    setState(() => _todos.toggleCompleted(index));
+  void _toggleTask(String taskId) {
+    setState(() => _todos.toggleCompletedById(taskId));
   }
 
   Future<void> _promptAddTask() async {
@@ -26,7 +27,11 @@ class _HomePageState extends State<HomePage> {
           key: const Key('newTaskField'),
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Task name'),
+          maxLength: TodoTaskInput.maxLength,
+          decoration: const InputDecoration(
+            hintText: 'Task name',
+            counterText: '',
+          ),
           onSubmitted: (value) => Navigator.of(context).pop(value),
         ),
         actions: [
@@ -44,14 +49,26 @@ class _HomePageState extends State<HomePage> {
     );
     controller.dispose();
 
-    if (name == null) {
+    if (name == null || !mounted) {
       return;
     }
-    setState(() => _todos.addTask(name));
+
+    final result = _todos.addTask(name);
+    setState(() {});
+
+    if (result == AddTaskResult.invalid && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          key: Key('invalidTaskSnackBar'),
+          content: Text('Enter a task name up to 120 characters.'),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final tasks = _todos.items;
     return Scaffold(
       key: const Key('homeScaffold'),
       backgroundColor: Colors.blue.shade100,
@@ -61,13 +78,14 @@ class _HomePageState extends State<HomePage> {
         foregroundColor: Colors.white,
       ),
       body: ListView.builder(
-        itemCount: _todos.length,
+        itemCount: tasks.length,
         itemBuilder: (context, index) {
-          final task = _todos[index];
+          final task = tasks[index];
           return Todolist(
+            taskId: task.id,
             taskName: task.name,
             taskCompleted: task.completed,
-            onChanged: (_) => _toggleTask(index),
+            onChanged: (_) => _toggleTask(task.id),
           );
         },
       ),

@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class Todolist extends StatelessWidget {
   const Todolist({
     super.key,
+    required this.taskId,
     required this.taskName,
     required this.taskCompleted,
     required this.onChanged,
   });
 
+  final String taskId;
   final String taskName;
   final bool taskCompleted;
   final ValueChanged<bool?> onChanged;
@@ -30,7 +32,7 @@ class Todolist extends StatelessWidget {
         child: Row(
           children: [
             Checkbox(
-              key: ValueKey('todo-checkbox-$taskName'),
+              key: ValueKey('todo-checkbox-$taskId'),
               value: taskCompleted,
               onChanged: onChanged,
               checkColor: Colors.blue.shade300,
@@ -40,7 +42,7 @@ class Todolist extends StatelessWidget {
             Expanded(
               child: Text(
                 taskName,
-                key: ValueKey('todo-label-$taskName'),
+                key: ValueKey('todo-label-$taskId'),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,

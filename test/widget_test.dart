@@ -1,61 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trying_flutter/main.dart';
-
 void main() {
-  testWidgets('Sign up then login flow works', (WidgetTester tester) async {
+  testWidgets('Todo home shows seeded tasks (no auth flow)', (tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ElevatedButton, 'Login'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('toggleAuthModeButton')));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(ElevatedButton, 'Sign Up'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const Key('emailField')),
-      'test@example.com',
-    );
-    await tester.enterText(find.byKey(const Key('passwordField')), 'password1');
-    await tester.enterText(
-      find.byKey(const Key('confirmPasswordField')),
-      'password1',
-    );
-    await tester.tap(find.byKey(const Key('submitButton')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('welcomeText')), findsOneWidget);
-    expect(find.textContaining('test@example.com'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Logout'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(ElevatedButton, 'Login'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const Key('emailField')),
-      'test@example.com',
-    );
-    await tester.enterText(find.byKey(const Key('passwordField')), 'password1');
-    await tester.tap(find.byKey(const Key('submitButton')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('welcomeText')), findsOneWidget);
+    expect(find.text('Todo Application'), findsOneWidget);
+    expect(find.text('Task 1'), findsOneWidget);
+    expect(find.text('Login'), findsNothing);
+    expect(find.byKey(const Key('addTaskFab')), findsOneWidget);
   });
 
-  testWidgets('Shows error for unknown user login', (WidgetTester tester) async {
+  testWidgets('Checking a task updates its checkbox state', (tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const Key('emailField')),
-      'unknown@example.com',
-    );
-    await tester.enterText(find.byKey(const Key('passwordField')), 'password1');
-    await tester.tap(find.byKey(const Key('submitButton')));
+    const checkboxKey = ValueKey('todo-checkbox-seed-1');
+    expect(tester.widget<Checkbox>(find.byKey(checkboxKey)).value, isFalse);
+
+    await tester.tap(find.byKey(checkboxKey));
+    await tester.pump();
+
+    expect(tester.widget<Checkbox>(find.byKey(checkboxKey)).value, isTrue);
+  });
+
+  testWidgets('FAB adds a new task through the dialog', (tester) async {
+    await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('authError')), findsOneWidget);
-    expect(find.text('User not found. Please sign up first.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('addTaskFab')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('newTaskField')), 'Write tests');
+    await tester.tap(find.byKey(const Key('confirmAddTask')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Write tests'), findsOneWidget);
+    expect(find.byKey(const ValueKey('todo-checkbox-todo-4')), findsOneWidget);
+  });
+
+  testWidgets('Invalid task input shows validation feedback', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('addTaskFab')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('newTaskField')), '   ');
+    await tester.tap(find.byKey(const Key('confirmAddTask')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('invalidTaskSnackBar')), findsOneWidget);
+    expect(find.text('Task 1'), findsOneWidget);
+    expect(find.text('   '), findsNothing);
   });
 }

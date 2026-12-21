@@ -1,0 +1,38 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main, master, 'SR/**']
+  pull_request:
+
+concurrency:
+  group: flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Flutter environment
+        run: |
+          flutter --version
+          dart --version
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Static analysis
+        # Flutter 3.47+ reports material.dart deprecation at info level.
+        run: flutter analyze --no-fatal-infos
+      - name: Unit and widget tests with coverage
+        run: flutter test --coverage --reporter expanded
+      - name: Deployment configuration check
+        run: |
+          test -f pubspec.yaml
+          test -f lib/main.dart
+          test -f lib/utils/todo_collection.dart
+          test -f .github/workflows/flutter_ci.yml
+          echo "Configuration validation passed."

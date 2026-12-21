@@ -3,59 +3,42 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trying_flutter/main.dart';
 
 void main() {
-  testWidgets('Sign up then login flow works', (WidgetTester tester) async {
+  testWidgets('Todo home shows seeded tasks', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ElevatedButton, 'Login'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('toggleAuthModeButton')));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(ElevatedButton, 'Sign Up'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const Key('emailField')),
-      'test@example.com',
-    );
-    await tester.enterText(find.byKey(const Key('passwordField')), 'password1');
-    await tester.enterText(
-      find.byKey(const Key('confirmPasswordField')),
-      'password1',
-    );
-    await tester.tap(find.byKey(const Key('submitButton')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('welcomeText')), findsOneWidget);
-    expect(find.textContaining('test@example.com'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Logout'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(ElevatedButton, 'Login'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const Key('emailField')),
-      'test@example.com',
-    );
-    await tester.enterText(find.byKey(const Key('passwordField')), 'password1');
-    await tester.tap(find.byKey(const Key('submitButton')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('welcomeText')), findsOneWidget);
+    expect(find.text('Todo Application'), findsOneWidget);
+    expect(find.text('Task 1'), findsOneWidget);
+    expect(find.text('Task 2'), findsOneWidget);
+    expect(find.text('Task 3'), findsOneWidget);
+    expect(find.byKey(const Key('addTaskFab')), findsOneWidget);
   });
 
-  testWidgets('Shows error for unknown user login', (WidgetTester tester) async {
+  testWidgets('Checking a task updates its checkbox state', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const Key('emailField')),
-      'unknown@example.com',
-    );
-    await tester.enterText(find.byKey(const Key('passwordField')), 'password1');
-    await tester.tap(find.byKey(const Key('submitButton')));
+    final checkboxFinder = find.byKey(const ValueKey('todo-checkbox-Task 1'));
+    expect(tester.widget<Checkbox>(checkboxFinder).value, isFalse);
+
+    await tester.tap(checkboxFinder);
+    await tester.pump();
+
+    expect(tester.widget<Checkbox>(checkboxFinder).value, isTrue);
+  });
+
+  testWidgets('FAB adds a new task through the dialog', (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('authError')), findsOneWidget);
-    expect(find.text('User not found. Please sign up first.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('addTaskFab')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('newTaskField')), 'Write tests');
+    await tester.tap(find.byKey(const Key('confirmAddTask')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Write tests'), findsOneWidget);
+    expect(find.byKey(const ValueKey('todo-checkbox-Write tests')), findsOneWidget);
   });
 }

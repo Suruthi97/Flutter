@@ -5,12 +5,12 @@ class Todolist extends StatelessWidget {
     super.key,
     required this.taskName,
     required this.taskCompleted,
-    this.onChanged
+    required this.onChanged,
   });
 
   final String taskName;
   final bool taskCompleted;
-  final Function(bool?)? onChanged;
+  final ValueChanged<bool?> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -30,22 +30,26 @@ class Todolist extends StatelessWidget {
         child: Row(
           children: [
             Checkbox(
-                value: taskCompleted,
-                onChanged: onChanged,
+              key: ValueKey('todo-checkbox-$taskName'),
+              value: taskCompleted,
+              onChanged: onChanged,
               checkColor: Colors.blue.shade300,
               activeColor: Colors.white,
-              side: BorderSide(
-                color: Colors.white,
-              ),
+              side: const BorderSide(color: Colors.white),
             ),
-            Text(
-              taskName,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                decoration: taskCompleted ? TextDecoration.lineThrough : TextDecoration.none,
-                decorationColor: Colors.white,
-                decorationThickness: 2,
+            Expanded(
+              child: Text(
+                taskName,
+                key: ValueKey('todo-label-$taskName'),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  decoration: taskCompleted
+                      ? TextDecoration.lineThrough
+                      : TextDecoration.none,
+                  decorationColor: Colors.white,
+                  decorationThickness: 2,
+                ),
               ),
             ),
           ],
